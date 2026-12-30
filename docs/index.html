@@ -89,7 +89,7 @@
     }
     a { color: var(--primary); }
     code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: var(--tip-bg); }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 24px); }
 
     .banner { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 564; object-fit: cover; border-radius: 16px; margin-bottom: 36px; background: #0c0a0f; }
     header.hero { padding: 32px 0 36px; }
@@ -202,6 +202,40 @@
     .site-nav ul a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
     .site-nav .theme-toggle { margin-left: 4px; }
     @media (max-width: 480px) { .site-nav .logo .name { display: none; } }
+
+    /* 見出しの飾り（六角形のアイコン・番号・英語の小見出し）。色は各ページの配色から取る */
+    main { counter-reset: sec; }
+    .sec-head { counter-increment: sec; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; margin: 0 0 20px; }
+    .sec-head .mark {
+      grid-area: 1 / 1; display: grid; place-items: center; width: 44px; height: 50px; margin-bottom: 8px;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--bg)), color-mix(in srgb, var(--accent) 34%, var(--bg)));
+      color: var(--primary);
+    }
+    .sec-head .mark svg { width: 20px; height: 20px; }
+    .sec-head::before {
+      content: counter(sec, decimal-leading-zero); grid-area: 1 / 2; width: max-content; margin-bottom: 8px;
+      font: 700 1.75rem/1 "Outfit", system-ui, sans-serif; letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--accent)));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .sec-head h2, .sec-head .en { grid-column: 1 / -1; }
+    .sec-head h2 { margin: 0; }
+    .sec-head .en { margin: 4px 0 0; font: 700 .75rem/1.5 "Outfit", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+    /* 広い画面では見出しを左、本文を右に置く（本文の幅は約850px） */
+    @media (min-width: 1080px) {
+      header.hero { padding: 40px 0 64px; }
+      .hero-grid { gap: 64px; }
+      .hero h1 { font-size: 2.75rem; }
+      main section { padding: 48px 0; }
+      main section > .wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 64px; }
+      main section > .wrap > * { grid-column: 2; min-width: 0; }
+      main section > .wrap > .sec-head { grid-column: 1; position: sticky; top: 92px; align-self: start; margin: 0; }
+      .sec-head .mark { width: 56px; height: 64px; margin-bottom: 12px; }
+      .sec-head .mark svg { width: 28px; height: 28px; }
+      .sec-head::before { font-size: 2.5rem; margin-bottom: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -261,23 +295,29 @@
   <main>
     <section>
       <div class="wrap">
-        <h2>できること</h2>
-        <div class="grid two">
-          <div class="card">
-            <h3>カテゴリごとまとめて削除</h3>
-            <p>カテゴリ直下のテキスト・アナウンスチャンネルを一度に削除します。ボイス・フォーラムチャンネルとカテゴリ自体は残します。</p>
-          </div>
-          <div class="card">
-            <h3>消す前に一覧で確認</h3>
-            <p>どちらの版も、まず削除対象の一覧を出します。確かめてからでないと削除しません。</p>
-          </div>
-          <div class="card">
-            <h3>しばらく使っていないものだけ</h3>
-            <p>最後の投稿から決めた日数以上たったチャンネルだけを対象にできます。</p>
-          </div>
-          <div class="card">
-            <h3>残すものを指定</h3>
-            <p>名前や ID で指定したチャンネルは、削除対象から外せます。</p>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg></span>
+          <h2>できること</h2>
+          <p class="en" aria-hidden="true">Features</p>
+        </div>
+        <div class="sec-body">
+          <div class="grid two">
+            <div class="card">
+              <h3>カテゴリごとまとめて削除</h3>
+              <p>カテゴリ直下のテキスト・アナウンスチャンネルを一度に削除します。ボイス・フォーラムチャンネルとカテゴリ自体は残します。</p>
+            </div>
+            <div class="card">
+              <h3>消す前に一覧で確認</h3>
+              <p>どちらの版も、まず削除対象の一覧を出します。確かめてからでないと削除しません。</p>
+            </div>
+            <div class="card">
+              <h3>しばらく使っていないものだけ</h3>
+              <p>最後の投稿から決めた日数以上たったチャンネルだけを対象にできます。</p>
+            </div>
+            <div class="card">
+              <h3>残すものを指定</h3>
+              <p>名前や ID で指定したチャンネルは、削除対象から外せます。</p>
+            </div>
           </div>
         </div>
       </div>
@@ -285,78 +325,108 @@
 
     <section>
       <div class="wrap">
-        <h2>実際の画面</h2>
-        <figure class="shot">
-          <img src="screen.jpg" alt="Discord で /purge を使ったときの返信。カテゴリ「てすとかてごり１」の削除対象として「じょがい」チャンネルと最終活動日が並び、「削除する」と「キャンセル」のボタンがある" width="1229" height="258" loading="lazy">
-          <figcaption>Discord で <code>/purge</code> を実行したところ。最後の投稿から1日以上たったチャンネルを対象にしています。一覧は実行した人にだけ見え、「削除する」を押すまで何も消えません。</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>2つの版</h2>
-        <div class="grid">
-          <div class="card">
-            <span class="tag">Cloudflare 版</span>
-            <h3>Discord で /purge</h3>
-            <p>サーバーの管理者が、Discord 上からコマンドで気軽に使えます。</p>
-            <ul>
-              <li>Cloudflare Workers の無料プランで動きます</li>
-              <li>確認の一覧は実行した人にだけ見えます</li>
-              <li>削除は監査ログに残ります</li>
-            </ul>
-          </div>
-          <div class="card">
-            <span class="tag">Python 版</span>
-            <h3>手元の PC からコマンドで</h3>
-            <p>一度きりの整理や、決まった日の定期実行に向いています。</p>
-            <ul>
-              <li>Python 3.10 以上の標準機能だけで動きます</li>
-              <li>ふつうに実行すると一覧を出すだけで、何も消えません</li>
-              <li><code>--yes</code> を付けたときだけ削除します</li>
-            </ul>
-          </div>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <h2>実際の画面</h2>
+          <p class="en" aria-hidden="true">Screens</p>
         </div>
-        <div class="warn">削除したチャンネルは元に戻せません。一覧をよく確かめてから削除してください。</div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>安全性について</h2>
-        <ul class="check">
-          <li>Bot は自分で作って、自分のサーバーにだけ招待します。Bot のトークンは自分の Cloudflare か PC の中にだけ保存し、作者を含め、ほかの人には送られません。</li>
-          <li>/purge コマンドが見えるのは「チャンネルの管理」権限を持つメンバーだけです。削除できるのも、実行した人自身が管理できるチャンネルだけです。</li>
-          <li>Bot に必要な権限は「チャンネルを見る」と「チャンネルの管理」の2つだけです。メッセージの中身は読みません。</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>はじめかた</h2>
-        <ol class="setup">
-          <li>Discord Developer Portal で自分の Bot を作り、トークンを控える</li>
-          <li>「チャンネルを見る」「チャンネルの管理」の権限を付けて、サーバーに招待する</li>
-          <li>使う版を選んで設置する
-            <ul>
-              <li>Cloudflare 版：Cloudflare にデプロイして、Discord にコマンドを登録する</li>
-              <li>Python 版：設定ファイルにトークンとサーバー・カテゴリの ID を書く</li>
-            </ul>
-          </li>
-          <li>まず一覧だけ出して、対象が合っているか確かめてから削除する</li>
-        </ol>
-        <div class="tip">
-          作った経緯と使い方は <a href="https://note.com/shizaki_kanoto/n/nb6ff0b289278">note 記事</a> に、詳しい手順は GitHub の <a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/blob/main/cloudflare/README.md">Cloudflare 版</a>・<a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/blob/main/python/README.md">Python 版</a>の README にまとめています。
+        <div class="sec-body">
+          <figure class="shot">
+            <img src="screen.jpg" alt="Discord で /purge を使ったときの返信。カテゴリ「てすとかてごり１」の削除対象として「じょがい」チャンネルと最終活動日が並び、「削除する」と「キャンセル」のボタンがある" width="1229" height="258" loading="lazy">
+            <figcaption>Discord で <code>/purge</code> を実行したところ。最後の投稿から1日以上たったチャンネルを対象にしています。一覧は実行した人にだけ見え、「削除する」を押すまで何も消えません。</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <h2>質問・不具合の報告</h2>
-        <p>分かりにくいところや動かないところがあれば、<a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/issues">GitHub の Issue</a> で気軽に教えてください。</p>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+          <h2>2つの版</h2>
+          <p class="en" aria-hidden="true">Editions</p>
+        </div>
+        <div class="sec-body">
+          <div class="grid">
+            <div class="card">
+              <span class="tag">Cloudflare 版</span>
+              <h3>Discord で /purge</h3>
+              <p>サーバーの管理者が、Discord 上からコマンドで気軽に使えます。</p>
+              <ul>
+                <li>Cloudflare Workers の無料プランで動きます</li>
+                <li>確認の一覧は実行した人にだけ見えます</li>
+                <li>削除は監査ログに残ります</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="tag">Python 版</span>
+              <h3>手元の PC からコマンドで</h3>
+              <p>一度きりの整理や、決まった日の定期実行に向いています。</p>
+              <ul>
+                <li>Python 3.10 以上の標準機能だけで動きます</li>
+                <li>ふつうに実行すると一覧を出すだけで、何も消えません</li>
+                <li><code>--yes</code> を付けたときだけ削除します</li>
+              </ul>
+            </div>
+          </div>
+          <div class="warn">削除したチャンネルは元に戻せません。一覧をよく確かめてから削除してください。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h2>安全性について</h2>
+          <p class="en" aria-hidden="true">Safety</p>
+        </div>
+        <div class="sec-body">
+          <ul class="check">
+            <li>Bot は自分で作って、自分のサーバーにだけ招待します。Bot のトークンは自分の Cloudflare か PC の中にだけ保存し、作者を含め、ほかの人には送られません。</li>
+            <li>/purge コマンドが見えるのは「チャンネルの管理」権限を持つメンバーだけです。削除できるのも、実行した人自身が管理できるチャンネルだけです。</li>
+            <li>Bot に必要な権限は「チャンネルを見る」と「チャンネルの管理」の2つだけです。メッセージの中身は読みません。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></span>
+          <h2>はじめかた</h2>
+          <p class="en" aria-hidden="true">Get started</p>
+        </div>
+        <div class="sec-body">
+          <ol class="setup">
+            <li>Discord Developer Portal で自分の Bot を作り、トークンを控える</li>
+            <li>「チャンネルを見る」「チャンネルの管理」の権限を付けて、サーバーに招待する</li>
+            <li>使う版を選んで設置する
+              <ul>
+                <li>Cloudflare 版：Cloudflare にデプロイして、Discord にコマンドを登録する</li>
+                <li>Python 版：設定ファイルにトークンとサーバー・カテゴリの ID を書く</li>
+              </ul>
+            </li>
+            <li>まず一覧だけ出して、対象が合っているか確かめてから削除する</li>
+          </ol>
+          <div class="tip">
+            作った経緯と使い方は <a href="https://note.com/shizaki_kanoto/n/nb6ff0b289278">note 記事</a> に、詳しい手順は GitHub の <a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/blob/main/cloudflare/README.md">Cloudflare 版</a>・<a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/blob/main/python/README.md">Python 版</a>の README にまとめています。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.500h8"/></svg></span>
+          <h2>質問・不具合の報告</h2>
+          <p class="en" aria-hidden="true">Contact</p>
+        </div>
+        <div class="sec-body">
+          <p>分かりにくいところや動かないところがあれば、<a href="https://github.com/shizaki-kanoto-lab/purge_discord_channels/issues">GitHub の Issue</a> で気軽に教えてください。</p>
+        </div>
       </div>
     </section>
   </main>
